@@ -1,0 +1,32 @@
+name: Daily EIA Energy Update
+
+on:
+  schedule:
+    - cron: '0 22 * * *' # 매일 한국 시간 오전 7시 (UTC 22:00)
+  workflow_dispatch:     # 수동 실행 버튼 활성화
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch EIA Data & Run AI Analysis
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python fetch_and_analyze.py
+      - name: Commit Updated Report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/energy_report.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily EIA energy report"
+          git push
