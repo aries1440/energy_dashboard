@@ -56,7 +56,7 @@ def analyze_with_ai(wti_data, stock_data):
 """
     client = genai.Client(api_key=GEMINI_KEY)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
     )
     return response.text
